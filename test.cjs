@@ -32,6 +32,9 @@ assert.equal(parseStock('яйца 6 шт.').amount,6)
 assert.ok(!R[25][6].includes('Вымойте'))
 for(let i=0;i<R.length;i++){
  assert.ok(!recipeUI(i).includes('undefined'))
+ assert.ok(method(i).steps.every(s=>s.trim().length>0))
+ assert.ok(method(i).time>0)
+ if(!NOCOOK.includes(i))assert.ok(method(i).steps.length>=3,'Missing steps '+i)
  assert.equal(new Set(R[i][5].map(x=>x[0])).size,R[i][5].length)
 }
 st.factor[101]=1.5
