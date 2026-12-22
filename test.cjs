@@ -8,7 +8,7 @@ for(const [,path,inline] of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)
   vm.runInContext(path?fs.readFileSync('www/'+path,'utf8'):inline,ctx)
 vm.runInContext(`
 (async()=>{
-assert.equal(R.length,101)
+assert.equal(R.length,113)
 assert.equal(PHOTO_IDS.length,R.length)
 assert.equal(new Set(PHOTO_IDS).size,R.length)
 for(const [i,r] of R.entries()){
@@ -22,9 +22,29 @@ set('view','auth')
 for(const [k,v] of Object.entries({nm:'Test',em:'test@example.com',pw:'abcdefg'}))$('#'+k).value=v
 await auth()
 assert.equal(st.view,'wiz')
-for(let j=0;j<8;j++)set('step',j)
+assert.equal(STEPS[st.step],'store')
+assert.ok(recipeList('баланьезе').includes('болоньезе'))
+assert.ok(recipeList('ryz kurczak').includes('Рис с курицей'))
+assert.ok(recipeList('рис курица').includes('Рис с курицей'))
+assert.equal(parseStock('молоко 1,5 л').amount,1500)
+assert.equal(parseStock('ryż 0.5 kg').amount,500)
+assert.equal(parseStock('яйца 6 шт.').amount,6)
+assert.ok(!R[25][6].includes('Вымойте'))
+for(let i=0;i<R.length;i++){
+ assert.ok(!recipeUI(i).includes('undefined'))
+ assert.equal(new Set(R[i][5].map(x=>x[0])).size,R[i][5].length)
+}
+st.factor[101]=1.5
+assert.equal(basket([[['l',101,1]]]).sh.rice,240)
+assert.ok(recipeUI(101).includes('120 г'))
+assert.ok(recipeUI(101).includes('240 г'))
+st.factor={}
+st.likes=['chick']
+assert.ok(liked(101))
+st.likes=[]
+for(let j=0;j<STEPS.length;j++)set('step',j)
 const costs=[]
-for(let j=0;j<20;j++){build();costs.push(st.res.cost)}
+for(let j=0;j<20;j++){build();costs.push(st.res.cost);assert.ok(st.res.plan.flat().filter(x=>hasZuc(x[1])).length<=1)}
 console.log("budget",costs.filter(c=>c<=300).length,Math.min(...costs),Math.max(...costs))
 for(let n of [3,4,5]){
  st.meals=n;build();assert.equal(st.res.plan.flat().length,7*n)
