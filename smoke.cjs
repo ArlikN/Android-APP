@@ -23,7 +23,7 @@ function checkUI(){
   click('.openMeal')
   check(st.recipe===56)
   click('.chips button')
-  check(st.factor[56]===.5 && document.querySelectorAll('tbody tr').length===6)
+  check(st.factor[56]===.5 && document.querySelectorAll('tbody tr').length===7)
   returnToList()
   check(document.querySelector('input[type=search]').value==='болоньезе')
   set('tab','prof')
