@@ -75,10 +75,15 @@ details:not(.pantry)>summary>span:last-child{align-self:start}
 .plain{background:none;border:none;text-align:left;flex:1;padding:12px 0}
 .amount{display:block;width:100%;padding:14px;margin:6px 0 12px;border:1px solid var(--line);background:var(--card);border-radius:14px}
 .pantry .row{overflow-wrap:anywhere}
+.method{list-style:none;padding:0;counter-reset:instruction}
+.method li{counter-increment:instruction;display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.method li:before{content:counter(instruction);flex:0 0 30px;height:30px;text-align:center;line-height:30px;border-radius:50%;background:var(--sel);color:var(--seln);font-weight:700}
+.reference{color:inherit;text-underline-offset:3px}
 </style></head><body><main id="app"></main><div id="nav"></div>
 <script src="photos.js"></script>
 <script src="catalog.js"></script>
 <script src="planner.js"></script>
+<script src="methods.js"></script>
 <script src="kitchen.js"></script>
 <script>
 const T={ru:{t:"Меню на неделю",s:"План питания, рецепты и список покупок под ваш магазин",lang:"Язык",store:"Магазин",ppl:"На сколько человек готовим?",meals:"Приёмов пищи в день",diet:"Как вы питаетесь?",dietS:"Можно выбрать несколько",dis:"Что не любите?",disS:"Эти продукты не попадут в меню",bud:"Бюджет на неделю",eq:"Что есть для готовки?",next:"Далее",back:"Назад",go:"Составить меню",plan:"Меню",shop:"Покупки",again:"Начать заново",tot:"Итого",est:"Цены ориентировочные: приложение не подключено к кассам магазинов.",ok:"Укладываетесь в бюджет",over:"Выше бюджета. Снимите ограничения или поднимите бюджет",none:"Для части приёмов пищи не нашлось блюд под ваши условия. Они пропущены, смягчите диеты или список «не люблю».",mn:["завтрак","обед","ужин","перекус"],days:["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"],pp:"чел."},
@@ -155,7 +160,7 @@ const STEPS=["store","ppl","meals","diet","likes","bud","eq"];
 const MT={3:[["b",0],["l",1],["d",2]],4:[["b",0],["l",1],["d",2],["s",3]],5:[["b",0],["s",4],["l",1],["d",2],["s",3]]};
 function theme(){const r=document.documentElement;st.theme==="auto"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",st.theme)}
 const NOCOOK=[3,5,6,7,18];
-extendCatalog();
+extendCatalog();addCookingDetails();
 function ok(r){const d=st.diets.filter(x=>x!=="fit"),i=R.indexOf(r),eq=r[4].length?r[4].some(e=>st.eq.includes(e)):(NOCOOK.includes(i)||st.eq.includes("stove")||st.eq.includes("multi"));return d.every(x=>r[3].split(" ").includes(x))&&eq&&!r[5].some(x=>st.dis.includes(x[0]))}
 function fmt(k,q){
   const u=I[k][2],large=u!=="pc"&&q>=1000
