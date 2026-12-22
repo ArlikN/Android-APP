@@ -13,7 +13,7 @@ function catalogUI(){
   return `<h1>${t('rec')}</h1><input type="search" aria-label="${t('rec')}" placeholder="${tr('Название или продукт','Nazwa lub składnik')}" value="${esc(st.query)}" oninput="st.query=this.value;document.getElementById('results').innerHTML=recipeList(this.value)"><section id="results">${recipeList(st.query)}</section>`
 }
 function dish([ty,i,lb],d,j,sw){
-  return `<article class="meal"><button class="openMeal" onclick="showRecipe(${i})"><img loading="lazy" src="${pic(i)}" alt="" onerror="fallbackPhoto(this,${i})"><span><strong>${nm(R[i],0)}</strong><small>${(st.factor[i]||1)}× · ${st.ppl} ${t('pp')} · ${dp(i).toFixed(2)} zł</small></span></button>${sw?`<button class="sw" aria-label="${t('swap')}" onclick="swap(${d},${j})">${ic('sw')}</button>`:''}</article>`
+  return `<article class="meal"><button class="openMeal" onclick="showRecipe(${i})"><img loading="lazy" src="${pic(i)}" alt="" onerror="fallbackPhoto(this,${i})"><span><strong>${nm(R[i],0)}</strong><small>≈ ${method(i).time} ${tr("мин","min")} · ${(st.factor[i]||1)}× · ${st.ppl} ${t('pp')} · ${dp(i).toFixed(2)} zł</small></span></button>${sw?`<button class="sw" aria-label="${t('swap')}" onclick="swap(${d},${j})">${ic('sw')}</button>`:''}</article>`
 }
 function showRecipe(i){
   st.recipe=i;st.originY=window.scrollY
@@ -34,17 +34,22 @@ function changeFactor(n){
 }
 function recipeUI(i){
   const r=R[i],factor=st.factor[i]||1
-  const lines=nm(r,6).split(/(?<=[.!?])\s+(?=[А-ЯЁA-ZĄĆĘŁŃÓŚŹŻ])/)
+  const {steps:lines,time,link}=method(i)
+  const ref=i===71?['RussianFood · Tatianna','https://www.russianfood.com/recipes/recipe.php?rid=129555']:link?['Good Food','https://www.bbcgoodfood.com/recipes/'+link]:null
+  const heat=r[5].some(([k])=>k==='chick')?74:r[5].some(([k])=>k==='beef')?71:r[5].some(([k])=>k==='salm')?63:null
   return `<button class="bk" onclick="leaveRecipe()" aria-label="${t('back')}">←</button>
-    <h1>${nm(r,0)}</h1><img class="foodPhoto" src="${pic(i)}" alt="${nm(r,0)}" onerror="fallbackPhoto(this,${i})">
+    <h1>${nm(r,0)}</h1><p class="mut">≈ ${time} ${tr("мин","min")} · ${lines.length} ${tr("шаг.","krok.")}</p><img class="foodPhoto" src="${pic(i)}" alt="${nm(r,0)}" onerror="fallbackPhoto(this,${i})">
     <small class="mut">${tr('Пример подачи','Propozycja podania')} · Pexels</small>
     <h2>${tr('Размер порции','Wielkość porcji')}</h2>
     <div class="chips">${[.5,.75,1,1.25,1.5,2].map(n=>chip(n===factor,n+'×',`changeFactor(${n})`)).join('')}</div>
     <p>≈ ${price(r,factor).toFixed(2)} zł × ${st.ppl} · <b>${dp(i).toFixed(2)} zł</b></p>
     <table class="portion"><thead><tr><th>${tr('Продукт','Składnik')}</th><th>${tr('На 1 чел.','1 os.')}</th><th>${tr('Всего','Razem')} × ${st.ppl}</th></tr></thead>
     <tbody>${r[5].map(([k,q])=>`<tr><td>${nm(I[k],0)}</td><td>${fmt(k,q*factor)}</td><td>${fmt(k,q*portions(i))}</td></tr>`).join('')}</tbody></table>
+    ${i===71?'<p>'+tr('По вкусу — соль, чёрный перец, сушёный орегано.','Do smaku — sól, czarny pieprz, suszone oregano.')+'</p>':''}
     <p class="mut sm">${tr('Коэффициент действует на все порции этого блюда в меню. Вода для варки в покупки не входит.','Mnożnik dotyczy wszystkich porcji tego dania w menu. Wody do gotowania nie doliczamy do zakupów.')}</p>
-    <h2>${tr('Приготовление','Przygotowanie')}</h2><ol class="method">${lines.map(x=>`<li>${x}</li>`).join('')}</ol>`
+    <h2>${tr('Приготовление','Przygotowanie')}</h2><ol class="method">${lines.map(x=>`<li>${x}</li>`).join('')}</ol>
+    ${heat?`<p class="card">${tr('Проверьте термометром температуру в центре','Sprawdź termometrem temperaturę w środku')} ≥ ${heat} °C · <a class="reference" href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures" target="_blank" rel="noopener noreferrer">FoodSafety.gov</a></p>`:''}
+    <p class="mut sm">${tr('Версия приложения','Wersja aplikacji')}${ref?` · ${i===71?tr('По мотивам','Inspiracja'):tr('Похожая техника','Podobna technika')} <a class="reference" href="${ref[1]}" target="_blank" rel="noopener noreferrer">${ref[0]}</a>`:''} · <a class="reference" href="https://www.pexels.com/photo/${PHOTO_IDS[i]}/" target="_blank" rel="noopener noreferrer">Pexels</a></p>`
 }
 function preferences(kind,q=''){
   const selected=st[kind]
